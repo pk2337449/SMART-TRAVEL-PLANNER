@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Smart Travel Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a1612;
+      --sand: #f5ede0;
+      --cream: #fdf8f2;
+      --white: #ffffff;
+      --gold: #c9923a;
+      --gold-light: #e8b96a;
+      --gold-pale: #fdf3e3;
+      --terracotta: #b85c38;
+      --sage: #7a9e7e;
+      --muted: #8a7e74;
+      --border: #ede4d8;
+      --shadow: 0 2px 16px rgba(26,22,18,0.07);
+      --shadow-lg: 0 8px 32px rgba(26,22,18,0.12);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--sand);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      background: var(--ink);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+    .nav-brand span {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .nav-right {
+      display: flex; align-items: center; gap: 1.5rem;
+    }
+    .nav-greeting {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.55);
+    }
+    .nav-greeting strong { color: rgba(255,255,255,0.9); font-weight: 500; }
+    .btn-logout {
+      padding: 0.45rem 1rem;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      background: transparent;
+      color: rgba(255,255,255,0.7);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-logout:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .page-header {
+      margin-bottom: 2rem;
+    }
+    .page-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem;
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    .page-header h1 em { font-style: italic; color: var(--gold); }
+    .page-header p { color: var(--muted); font-size: 0.9rem; margin-top: 0.3rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* ── Card Base ── */
+    .card {
+      background: var(--white);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1.25rem 1.5rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .card-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .icon-gold { background: var(--gold-pale); }
+    .icon-blue { background: #eff6ff; }
+    .icon-green { background: #f0fdf4; }
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .card-body { padding: 1.25rem 1.5rem 1.5rem; }
+
+    /* ── Planner Form ── */
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.93rem;
+      color: var(--ink);
+      background: var(--cream);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus { border-color: var(--gold); background: #fff; }
+    .form-group input::placeholder { color: #c5bab0; }
+
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+    .btn-plan {
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(135deg, var(--ink) 0%, #3d2f22 100%);
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.93rem;
+      font-weight: 500;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-top: 0.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-plan::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn-plan:hover::before { opacity: 1; }
+    .btn-plan span { position: relative; z-index: 1; }
+    .btn-plan:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,22,18,0.2); }
+
+    .form-msg {
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .form-msg.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; display: block; }
+    .form-msg.success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; display: block; }
+    .form-msg.loading {
+      background: var(--gold-pale);
+      color: var(--gold);
+      border: 1px solid #f3d99a;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(201,146,58,0.3);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Right Column ── */
+    .right-col { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    /* ── Weather Card ── */
+    .weather-placeholder {
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .weather-placeholder .big-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+    .weather-display { padding: 0 1.5rem 1.5rem; }
+    .weather-main {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .weather-icon-img { width: 64px; height: 64px; }
+    .weather-temp {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.5rem;
+      font-weight: 300;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .weather-temp sup { font-size: 1.2rem; }
+    .weather-city {
+      font-weight: 500;
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+    .weather-cond { color: var(--muted); font-size: 0.85rem; text-transform: capitalize; }
+
+    .weather-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+    .w-stat {
+      background: var(--sand);
+      border-radius: 10px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+    .w-stat-val { font-weight: 600; font-size: 0.95rem; color: var(--ink); }
+    .w-stat-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+
+    /* ── Recommendations ── */
+    .recs-list { list-style: none; }
+    .recs-list li {
+      padding: 0.6rem 0;
+      font-size: 0.88rem;
+      color: var(--ink);
+      border-bottom: 1px solid var(--border);
+      line-height: 1.5;
+    }
+    .recs-list li:last-child { border-bottom: none; }
+
+    /* ── Cost Breakdown Card ── */
+    .cost-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .cost-row:last-child { border-bottom: none; }
+    .cost-label { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); }
+    .cost-label .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .cost-amount { font-weight: 600; color: var(--ink); }
+    .cost-total .cost-label { color: var(--ink); font-weight: 600; }
+    .cost-total .cost-amount { color: var(--gold); font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; }
+
+    .cost-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      margin: 0.3rem 0 0.75rem;
+      overflow: hidden;
+    }
+    .cost-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.8s ease;
+    }
+
+    /* ── Itinerary ── */
+    .itinerary-tabs {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding: 0 1.5rem;
+      margin-bottom: 0;
+      scrollbar-width: none;
+    }
+    .itinerary-tabs::-webkit-scrollbar { display: none; }
+    .day-tab {
+      flex-shrink: 0;
+      padding: 0.45rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .day-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .day-content { padding: 1.25rem 1.5rem 1.5rem; }
+    .day-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 1rem;
+    }
+    .activity-list { list-style: none; }
+    .activity-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.5rem 0;
+      font-size: 0.9rem;
+      border-bottom: 1px dashed var(--border);
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    .activity-list li:last-child { border-bottom: none; }
+    .activity-list li::before {
+      content: '→';
+      color: var(--gold);
+      font-weight: bold;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .day-tip {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: var(--gold-pale);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.83rem;
+      color: #7a5c28;
+      line-height: 1.5;
+    }
+    .day-tip strong { display: block; margin-bottom: 0.2rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* ── Empty / Past Trips ── */
+    .results-area { display: none; }
+    .results-area.show { display: block; }
+
+    .past-trips-section { margin-top: 2rem; }
+    .section-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .trips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .trip-mini-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .trip-mini-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .trip-mini-dest {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .trip-mini-meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+    .trip-mini-badge {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.2rem 0.6rem;
+      background: var(--gold-pale);
+      border-radius: 20px;
+      font-size: 0.72rem;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 1rem 1rem 3rem; }
+      .input-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav>
+    <div class="nav-brand">
+      <span>✈</span>
+      Smart Travel Planner
+    </div>
+    <div class="nav-right">
+      <div class="nav-greeting">Hello, <strong id="navName">Traveller</strong></div>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <div class="page-header">
+      <h1>Plan your <em>next adventure</em></h1>
+      <p>Enter your destination and preferences to generate a personalised itinerary with live weather.</p>
+    </div>
+
+    <div class="grid">
+      <!-- Left: Planner Form -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon icon-gold">🗺️</div>
+            <div class="card-title">Trip Details</div>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label>Destination City</label>
+              <input type="text" id="destination" placeholder="e.g. Paris, Bali, Tokyo…" />
+            </div>
+            <div class="input-row">
+              <div class="form-group">
+                <label>Number of Days</label>
+                <input type="number" id="days" placeholder="5" min="1" max="30" />
+              </div>
+              <div class="form-group">
+                <label>Total Budget (USD)</label>
+                <input type="number" id="budget" placeholder="1500" min="50" />
+              </div>
+            </div>
+            <button class="btn-plan" onclick="planTrip()"><span>✨ Generate Itinerary</span></button>
+            <div id="formMsg" class="form-msg"></div>
+          </div>
+        </div>
+
+        <!-- Past Trips -->
+        <div class="past-trips-section" id="pastTripsSection" style="display:none;">
+          <div class="section-label">📂 Your Past Trips</div>
+          <div class="trips-grid" id="pastTripsGrid"></div>
+        </div>
+      </div>
+
+      <!-- Right: Results Area -->
+      <div class="right-col">
+
+        <!-- Weather Card -->
+        <div class="card" id="weatherCard">
+          <div class="card-header">
+            <div class="card-icon icon-blue">🌤️</div>
+            <div class="card-title">Live Weather</div>
+          </div>
+          <div id="weatherContent">
+            <div class="weather-placeholder">
+              <div class="big-icon">🌍</div>
+              Weather will appear after generating your itinerary
+            </div>
+          </div>
+        </div>
+
+        <!-- Results (shown after plan is generated) -->
+        <div id="resultsArea" class="results-area">
+
+          <!-- Recommendations -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon icon-green">💡</div>
+              <div class="card-title">Smart Recommendations</div>
+            </div>
+            <div class="card-body">
+              <ul class="recs-list" id="recsList"></ul>
+            </div>
+          </div>
+
+          <!-- Cost Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon icon-gold">💰</div>
+              <div class="card-title">Budget Breakdown</div>
+            </div>
+            <div class="card-body" id="costBody"></div>
+          </div>
+
+          <!-- Itinerary -->
+          <div class="card">
+            <div class="card-header" style="padding-bottom:1rem;">
+              <div class="card-icon icon-gold">📅</div>
+              <div class="card-title">Day-wise Itinerary</div>
+            </div>
+            <div class="itinerary-tabs" id="itineraryTabs"></div>
+            <div id="dayContent"></div>
+          </div>
+
+        </div><!-- /resultsArea -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('stp_token');
+    const user  = JSON.parse(localStorage.getItem('stp_user') || '{}');
+    if (!token) window.location.href = '/';
+
+    document.getElementById('navName').textContent = user.name || 'Traveller';
+
+    function logout() {
+      localStorage.removeItem('stp_token');
+      localStorage.removeItem('stp_user');
+      window.location.href = '/';
+    }
+
+    function authHeaders() {
+      return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+    }
+
+    // ── Load Past Trips ────────────────────────────────────────────────────
+    async function loadPastTrips() {
+      try {
+        const res = await fetch('/api/my-trips', { headers: authHeaders() });
+        const trips = await res.json();
+        if (!trips.length) return;
+
+        const section = document.getElementById('pastTripsSection');
+        const grid = document.getElementById('pastTripsGrid');
+        section.style.display = 'block';
+        grid.innerHTML = trips.map(t => `
+          <div class="trip-mini-card" onclick="renderTrip(${JSON.stringify(t).replace(/"/g, '&quot;')})">
+            <div class="trip-mini-dest">${t.destination}</div>
+            <div class="trip-mini-meta">${t.days} days · $${t.budget}</div>
+            <span class="trip-mini-badge">${new Date(t.createdAt).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</span>
+          </div>
+        `).join('');
+      } catch {}
+    }
+
+    loadPastTrips();
+
+    // ── Plan Trip ──────────────────────────────────────────────────────────
+    async function planTrip() {
+      const destination = document.getElementById('destination').value.trim();
+      const days = Number(document.getElementById('days').value);
+      const budget = Number(document.getElementById('budget').value);
+      const msg = document.getElementById('formMsg');
+
+      msg.className = 'form-msg';
+      if (!destination) return showFormMsg('error', 'Please enter a destination.');
+      if (!days || days < 1) return showFormMsg('error', 'Enter a valid number of days.');
+      if (!budget || budget < 50) return showFormMsg('error', 'Enter a budget of at least $50.');
+
+      showFormMsg('loading', '✨ Generating your trip plan…');
+
+      try {
+        const res = await fetch('/api/plan-trip', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ destination, days, budget })
+        });
+        const data = await res.json();
+
+        if (!res.ok) return showFormMsg('error', data.message);
+
+        showFormMsg('success', '🎉 Your itinerary is ready!');
+        renderTrip(data.trip);
+        loadPastTrips();
+      } catch {
+        showFormMsg('error', 'Network error. Is the server running?');
+      }
+    }
+
+    function showFormMsg(type, text) {
+      const msg = document.getElementById('formMsg');
+      msg.innerHTML = type === 'loading'
+        ? `<div class="spinner"></div>${text}`
+        : text;
+      msg.className = `form-msg ${type}`;
+    }
+
+    // ── Render Trip Results ────────────────────────────────────────────────
+    let currentItinerary = [];
+
+    function renderTrip(trip) {
+      renderWeather(trip.weather, trip.destination);
+      renderCost(trip.costBreakdown, trip.budget);
+      renderRecs(trip.recommendations);
+      renderItinerary(trip.itinerary);
+
+      document.getElementById('resultsArea').classList.add('show');
+      document.getElementById('resultsArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderWeather(w, city) {
+      if (!w) return;
+      const iconUrl = w.icon
+        ? `https://openweathermap.org/img/wn/${w.icon}@2x.png`
+        : '';
+      document.getElementById('weatherContent').innerHTML = `
+        <div class="weather-display">
+          <div class="weather-main">
+            ${iconUrl ? `<img class="weather-icon-img" src="${iconUrl}" alt="${w.condition}" />` : '<span style="font-size:3rem">🌡️</span>'}
+            <div>
+              <div class="weather-temp">${w.temperature}<sup>°C</sup></div>
+            </div>
+            <div>
+              <div class="weather-city">${city}</div>
+              <div class="weather-cond">${w.description || w.condition || ''}</div>
+            </div>
+          </div>
+          <div class="weather-stats">
+            <div class="w-stat">
+              <div class="w-stat-val">${w.humidity}%</div>
+              <div class="w-stat-lbl">Humidity</div>
+            </div>
+            <div class="w-stat">
+              <div class="w-stat-val">${w.windSpeed} m/s</div>
+              <div class="w-stat-lbl">Wind</div>
+            </div>
+            <div class="w-stat">
+              <div class="w-stat-val">${w.condition}</div>
+              <div class="w-stat-lbl">Condition</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderCost(c, total) {
+      const colors = { hotel: '#c9923a', food: '#7a9e7e', travel: '#b85c38', activities: '#8a7e74' };
+      const icons  = { hotel: '🏨', food: '🍽️', travel: '🚌', activities: '🎭' };
+      let html = '';
+      ['hotel','food','travel','activities'].forEach(k => {
+        const pct = Math.round((c[k] / c.total) * 100);
+        html += `
+          <div class="cost-row">
+            <span class="cost-label">
+              <span class="dot" style="background:${colors[k]}"></span>
+              ${icons[k]} ${k.charAt(0).toUpperCase()+k.slice(1)}
+            </span>
+            <span class="cost-amount">$${c[k].toLocaleString()}</span>
+          </div>
+          <div class="cost-bar">
+            <div class="cost-bar-fill" style="width:${pct}%;background:${colors[k]}"></div>
+          </div>`;
+      });
+      html += `
+        <div class="cost-row cost-total">
+          <span class="cost-label"><strong>Total Estimated</strong></span>
+          <span class="cost-amount">$${c.total.toLocaleString()}</span>
+        </div>`;
+      document.getElementById('costBody').innerHTML = html;
+    }
+
+    function renderRecs(recs) {
+      document.getElementById('recsList').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+    }
+
+    function renderItinerary(days) {
+      currentItinerary = days;
+      const tabs = document.getElementById('itineraryTabs');
+      tabs.innerHTML = days.map((d, i) =>
+        `<button class="day-tab ${i===0?'active':''}" onclick="showDay(${i})">Day ${d.day}</button>`
+      ).join('');
+      showDay(0);
+    }
+
+    function showDay(idx) {
+      document.querySelectorAll('.day-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+      const d = currentItinerary[idx];
+      document.getElementById('dayContent').innerHTML = `
+        <div class="day-content">
+          <div class="day-title">Day ${d.day} — ${d.title}</div>
+          <ul class="activity-list">
+            ${d.activities.map(a => `<li>${a}</li>`).join('')}
+          </ul>
+          <div class="day-tip"><strong>💡 Pro Tip</strong>${d.tips}</div>
+        </div>`;
+    }
+  </script>
+</body>
+</html>
