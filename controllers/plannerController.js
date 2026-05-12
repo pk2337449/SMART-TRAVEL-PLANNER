@@ -90,7 +90,7 @@ exports.planTrip = async (req, res) => {
       return res.status(400).json({ message: 'Destination, days, and budget are required.' });
 
     // Fetch weather
-    let weatherData = { temperature: 25, condition: 'Clear', humidity: 60, windSpeed: 10, icon: '01d' };
+   let weatherData = {};
     try {
       const wRes = await axios.get(
         `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(destination)}&appid=${process.env.OPENWEATHER_API_KEY}&units=metric`
